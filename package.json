@@ -1,0 +1,80 @@
+{
+  "name": "claude-code-helper-for-vscode",
+  "displayName": "Claude Code Helper For VS Code",
+  "description": "Right-click context menu shortcuts to insert file and selection references into Claude Code's chat input.",
+  "version": "0.0.1",
+  "publisher": "entegral",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "claude-code-helper.addExplorerFileReference",
+        "title": "Add File to Claude Code",
+        "category": "Claude Code Helper"
+      },
+      {
+        "command": "claude-code-helper.addEditorSelectionReference",
+        "title": "Add Selection to Claude Code",
+        "category": "Claude Code Helper"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "claude-code-helper.addExplorerFileReference",
+          "when": "!explorerResourceIsRoot",
+          "group": "6_copypath@200"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "claude-code-helper.addEditorSelectionReference",
+          "when": "editorHasSelection && !editorReadonly",
+          "group": "9_cutcopypaste@200"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "claude-code-helper.addEditorSelectionReference",
+          "when": "editorHasSelection && !editorReadonly",
+          "group": "navigation@1",
+          "title": "Add Selection to Claude Code"
+        },
+        {
+          "command": "claude-code-helper.addExplorerFileReference",
+          "when": "resourceScheme == file",
+          "group": "navigation@2",
+          "title": "Add File to Claude Code"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Claude Code Helper",
+      "properties": {
+        "claudeCodeHelper.showStatusBarMessage": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show status bar message after copying file reference to clipboard."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.x",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
