@@ -1,10 +1,14 @@
 {
   "name": "claude-code-helper-for-vscode",
   "displayName": "Claude Code Helper For VS Code",
-  "description": "Right-click context menu shortcuts to insert file and selection references into Claude Code's chat input.",
+  "description": "Instantly add file and code selection references to Claude Code's chat. Use toolbar buttons or right-click menus to insert @mentions without manual typing.",
   "version": "0.0.1",
   "publisher": "entegral",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/entegral/claude-code-helper-for-vscode"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },

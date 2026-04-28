@@ -24,11 +24,24 @@ Select lines in the editor and insert them as a code reference into Claude Code'
 
 ## Installation
 
-Install from the VS Code Extensions Marketplace by searching for **"Claude Code Helper For VS Code"**, or:
-
+### Step 1: Build the Extension
 ```bash
-code --install-extension entegral.claude-code-helper-for-vscode
+cd ClaudeCodeExtensionExtension
+npm install
+npm run compile
+npx @vscode/vsce package
 ```
+
+This creates a `claude-code-helper-for-vscode-0.0.1.vsix` file.
+
+### Step 2: Install in VS Code
+1. Open VS Code
+2. Go to **Extensions** (Ctrl+Shift+X)
+3. Click the three dots menu (top-right)
+4. Select **Install from VSIX...**
+5. Navigate to and select the `.vsix` file from your project folder
+
+The extension will now be installed and available every time you start VS Code.
 
 ### Requirements
 - VS Code 1.85.0 or later
