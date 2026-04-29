@@ -30,6 +30,13 @@
         "category": "Claude Code Helper"
       }
     ],
+    "submenus": [
+      {
+        "id": "claude-code-helper.editorTitleMenu",
+        "label": "Claude Code Helper",
+        "icon": "$(mention)"
+      }
+    ],
     "menus": {
       "explorer/context": [
         {
@@ -47,16 +54,21 @@
       ],
       "editor/title": [
         {
-          "command": "claude-code-helper.addEditorSelectionReference",
-          "when": "editorHasSelection && !editorReadonly",
-          "group": "navigation@1",
-          "title": "Add Selection to Claude Code"
-        },
+          "submenu": "claude-code-helper.editorTitleMenu",
+          "when": "resourceScheme == file",
+          "group": "navigation@1"
+        }
+      ],
+      "claude-code-helper.editorTitleMenu": [
         {
           "command": "claude-code-helper.addExplorerFileReference",
           "when": "resourceScheme == file",
-          "group": "navigation@2",
-          "title": "Add File to Claude Code"
+          "group": "1_file@1"
+        },
+        {
+          "command": "claude-code-helper.addEditorSelectionReference",
+          "when": "editorHasSelection && !editorReadonly",
+          "group": "1_file@2"
         }
       ]
     },
