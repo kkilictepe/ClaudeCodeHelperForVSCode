@@ -1,6 +1,10 @@
-# Claude Code Helper For VS Code
+# Entegral Claude Code and Codex Helper For VS Code
 
 A VS Code extension that makes it easy to insert file paths and code selection references into Claude Code or Codex's chat input. Claude Code uses the `@mention` format while Codex uses structured file attachments.
+
+![Editor Toolbar Menu](media/Screenshot1.png)
+
+![File Explorer Right Click](media/Screenshot2.png)
 
 ## Features
 

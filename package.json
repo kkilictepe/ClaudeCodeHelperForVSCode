@@ -1,9 +1,9 @@
 {
-  "name": "claude-code-helper-for-vscode",
-  "displayName": "Claude Code Helper For VS Code",
+  "name": "claude-code-codex-extension-helper-extension",
+  "displayName": "Entegral Claude Code and Codex Helper For VS Code",
   "description": "Instantly add file and code selection references to Claude Code's chat. Use toolbar buttons or right-click menus to insert @mentions without manual typing.",
   "version": "0.0.1",
-  "publisher": "entegral",
+  "publisher": "Entegral",
   "license": "MIT",
   "repository": {
     "type": "git",
