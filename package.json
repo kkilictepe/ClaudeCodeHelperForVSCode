@@ -28,6 +28,16 @@
         "command": "claude-code-helper.addEditorSelectionReference",
         "title": "Add Selection to Claude Code",
         "category": "Claude Code Helper"
+      },
+      {
+        "command": "claude-code-helper.addExplorerFileToCodex",
+        "title": "Add File to Codex",
+        "category": "Claude Code Helper"
+      },
+      {
+        "command": "claude-code-helper.addEditorSelectionToCodex",
+        "title": "Add Selection to Codex",
+        "category": "Claude Code Helper"
       }
     ],
     "submenus": [
@@ -43,6 +53,11 @@
           "command": "claude-code-helper.addExplorerFileReference",
           "when": "!explorerResourceIsRoot",
           "group": "6_copypath@200"
+        },
+        {
+          "command": "claude-code-helper.addExplorerFileToCodex",
+          "when": "!explorerResourceIsRoot",
+          "group": "6_copypath@201"
         }
       ],
       "editor/context": [
@@ -50,6 +65,11 @@
           "command": "claude-code-helper.addEditorSelectionReference",
           "when": "editorHasSelection && !editorReadonly",
           "group": "9_cutcopypaste@200"
+        },
+        {
+          "command": "claude-code-helper.addEditorSelectionToCodex",
+          "when": "editorHasSelection && !editorReadonly",
+          "group": "9_cutcopypaste@201"
         }
       ],
       "editor/title": [
@@ -69,6 +89,16 @@
           "command": "claude-code-helper.addEditorSelectionReference",
           "when": "editorHasSelection && !editorReadonly",
           "group": "1_file@2"
+        },
+        {
+          "command": "claude-code-helper.addExplorerFileToCodex",
+          "when": "resourceScheme == file",
+          "group": "2_codex@1"
+        },
+        {
+          "command": "claude-code-helper.addEditorSelectionToCodex",
+          "when": "editorHasSelection && !editorReadonly",
+          "group": "2_codex@2"
         }
       ]
     },

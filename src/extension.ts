@@ -7,6 +7,13 @@ const CMD_EDITOR   = 'claude-code-helper.addEditorSelectionReference';
 const CLAUDE_INSERT_AT_MENTION = 'claude-vscode.insertAtMention';
 const CLAUDE_FOCUS             = 'claude-vscode.focus';
 
+const CMD_CODEX_EXPLORER = 'claude-code-helper.addExplorerFileToCodex';
+const CMD_CODEX_EDITOR   = 'claude-code-helper.addEditorSelectionToCodex';
+
+const CODEX_OPEN_SIDEBAR  = 'chatgpt.openSidebar';
+const CODEX_ADD_FILE      = 'chatgpt.addFileToThread';
+const CODEX_ADD_SELECTION = 'chatgpt.addToThread';
+
 export function activate(context: vscode.ExtensionContext): void {
     context.subscriptions.push(
         vscode.commands.registerCommand(
@@ -19,6 +26,18 @@ export function activate(context: vscode.ExtensionContext): void {
             CMD_EDITOR,
             () => {
                 return handleEditorSelectionReference();
+            }
+        ),
+        vscode.commands.registerCommand(
+            CMD_CODEX_EXPLORER,
+            (...args: any[]) => {
+                return handleExplorerFileToCodex(...args);
+            }
+        ),
+        vscode.commands.registerCommand(
+            CMD_CODEX_EDITOR,
+            () => {
+                return handleEditorSelectionToCodex();
             }
         )
     );
@@ -108,6 +127,106 @@ async function handleExplorerFileReference(...args: any[]): Promise<void> {
         const label = uris.length === 1 ? 'File reference' : `${uris.length} file references`;
         vscode.window.setStatusBarMessage(
             `$(clippy) ${label} copied — press Ctrl+V in Claude Code`,
+            5000
+        );
+    }
+}
+
+async function handleExplorerFileToCodex(...args: any[]): Promise<void> {
+    console.log('Codex: Raw arguments:', args);
+    console.log('Codex: Arguments length:', args.length);
+
+    // Extract the URIs from arguments
+    const clickedUri = args[0];
+    const allSelectedUris = args[1];
+
+    const uris: vscode.Uri[] = (allSelectedUris && Array.isArray(allSelectedUris) && allSelectedUris.length > 0)
+        ? allSelectedUris
+        : (clickedUri ? [clickedUri] : []);
+
+    console.log('Codex: Resolved URIs:', uris);
+
+    if (uris.length === 0) {
+        vscode.window.showWarningMessage('Claude Code Helper: No file selected.');
+        return;
+    }
+
+    // Filter to file-scheme URIs only
+    const validUris: vscode.Uri[] = [];
+    const warnings: string[] = [];
+
+    for (const uri of uris) {
+        if (uri.scheme !== 'file') {
+            warnings.push(`Skipped non-file URI: ${uri.toString()}`);
+        } else {
+            validUris.push(uri);
+        }
+    }
+
+    if (validUris.length === 0) {
+        vscode.window.showErrorMessage(
+            'Claude Code Helper: No file URIs found (non-file schemes were skipped).'
+        );
+        return;
+    }
+
+    if (warnings.length > 0) {
+        vscode.window.showWarningMessage(
+            `Claude Code Helper: ${warnings.length} non-file URI(s) were skipped.`
+        );
+    }
+
+    // Check if Codex is available
+    const hasCodexCommand = await isCommandAvailable(CODEX_ADD_FILE);
+
+    if (hasCodexCommand) {
+        try {
+            console.log('Codex: Attempting to add files to Codex...');
+            await vscode.commands.executeCommand(CODEX_OPEN_SIDEBAR);
+
+            for (const uri of validUris) {
+                console.log('Codex: Adding file:', uri.fsPath);
+                await vscode.commands.executeCommand(CODEX_ADD_FILE, uri);
+            }
+
+            const config = vscode.workspace.getConfiguration('claudeCodeHelper');
+            if (config.get<boolean>('showStatusBarMessage', true)) {
+                const label = validUris.length === 1 ? 'File' : `${validUris.length} files`;
+                vscode.window.setStatusBarMessage(
+                    `$(clippy) ${label} added to Codex`,
+                    3000
+                );
+            }
+            return;
+        } catch (error) {
+            console.log('Codex: Command execution failed:', error);
+        }
+    }
+
+    // Fallback: clipboard mode
+    console.log('Codex: Using clipboard fallback...');
+    const references = await buildFileReferences(validUris);
+    if (references === null) {
+        return;
+    }
+
+    const referenceText = references.join(' ');
+    console.log('Codex: Fallback reference text:', referenceText);
+
+    try {
+        await vscode.env.clipboard.writeText(referenceText);
+        console.log('Codex: Clipboard write complete');
+    } catch (clipboardError) {
+        console.log('Codex: CLIPBOARD ERROR:', clipboardError);
+        vscode.window.showErrorMessage(`Clipboard write failed: ${clipboardError}`);
+        return;
+    }
+
+    const config = vscode.workspace.getConfiguration('claudeCodeHelper');
+    if (config.get<boolean>('showStatusBarMessage', true)) {
+        const label = validUris.length === 1 ? 'File reference' : `${validUris.length} file references`;
+        vscode.window.setStatusBarMessage(
+            `$(clippy) ${label} copied — paste into Codex`,
             5000
         );
     }
@@ -208,6 +327,69 @@ async function handleEditorSelectionReference(): Promise<void> {
     }
 
     await fallbackEditorReference(editor);
+}
+
+async function handleEditorSelectionToCodex(): Promise<void> {
+    const editor = vscode.window.activeTextEditor;
+
+    if (!editor || editor.selection.isEmpty) {
+        vscode.window.showWarningMessage(
+            'Claude Code Helper: Please select some text first.'
+        );
+        return;
+    }
+
+    const codexAvailable = await isCommandAvailable(CODEX_ADD_SELECTION);
+
+    if (codexAvailable) {
+        try {
+            console.log('Codex: Adding selection to Codex...');
+            // Execute selection add first while editor is still active
+            await vscode.commands.executeCommand(CODEX_ADD_SELECTION);
+            // Then open sidebar
+            await vscode.commands.executeCommand(CODEX_OPEN_SIDEBAR);
+            console.log('Codex: Selection added successfully');
+            return;
+        } catch (error) {
+            console.log('Codex: Command execution failed:', error);
+        }
+    }
+
+    // Fallback: clipboard mode for Codex
+    console.log('Codex: Using clipboard fallback for selection...');
+    const uri = editor.document.uri;
+    const workspaceFolders = vscode.workspace.workspaceFolders;
+
+    const ref = await buildSingleReference(uri, workspaceFolders);
+    if (ref === null) {
+        vscode.window.showErrorMessage(
+            'Claude Code Helper: Cannot resolve file path relative to workspace, ' +
+            'and Codex extension is not available.'
+        );
+        return;
+    }
+
+    const sel = editor.selection;
+    const startLine = sel.start.line + 1;
+    const endLine   = sel.end.line + 1;
+
+    const lineRef = startLine === endLine
+        ? `${ref}#${startLine}`
+        : `${ref}#${startLine}-${endLine}`;
+
+    try {
+        await vscode.env.clipboard.writeText(lineRef);
+        console.log('Codex: Clipboard write complete');
+    } catch (clipboardError) {
+        console.log('Codex: CLIPBOARD ERROR:', clipboardError);
+        vscode.window.showErrorMessage(`Clipboard write failed: ${clipboardError}`);
+        return;
+    }
+
+    vscode.window.setStatusBarMessage(
+        `$(clippy) Selection reference copied — paste into Codex input`,
+        5000
+    );
 }
 
 async function isCommandAvailable(commandId: string): Promise<boolean> {
